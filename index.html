@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulazioa: Ilargira karga eramateko erregaia</title>
+  <style>
+    :root{
+      --card:#151b2f; --card2:#1e2742; --text:#f4f7ff;
+      --muted:#b8c2df; --accent:#7dd3fc; --good:#86efac; --warn:#fde68a;
+      --border:#334155;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#070b16,#111827);
+      color:var(--text); line-height:1.45;
+    }
+    header{
+      padding:28px 18px; text-align:center; border-bottom:1px solid var(--border);
+      background:#08111f;
+    }
+    header h1{margin:0 0 8px;font-size:28px}
+    header p{margin:0;color:var(--muted)}
+    main{
+      max-width:1150px; margin:0 auto; padding:22px;
+      display:grid; grid-template-columns:1fr 1fr; gap:18px;
+    }
+    section{
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:18px; box-shadow:0 10px 24px rgba(0,0,0,.25);
+    }
+    h2{font-size:20px;margin:0 0 12px;color:var(--accent)}
+    h3{font-size:16px;margin:18px 0 8px;color:var(--good)}
+    label{display:block;margin-top:12px;font-weight:bold}
+    input, select{
+      width:100%; padding:10px; margin-top:5px; border-radius:10px;
+      border:1px solid var(--border); background:#0f172a; color:var(--text);
+      font-size:15px;
+    }
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    button{
+      margin-top:16px; padding:11px 14px; border:0; border-radius:10px;
+      background:#475569; color:white; font-weight:bold; cursor:pointer; font-size:15px;
+    }
+    .result{
+      background:var(--card2); padding:12px; border-radius:12px; margin-top:10px;
+      border:1px solid var(--border);
+    }
+    .big{font-size:24px;font-weight:bold;color:var(--good)}
+    .small{color:var(--muted);font-size:13px}
+    .miniInfo{
+      margin-top:7px; padding:8px; border-radius:8px;
+      background:#0f172a; color:var(--warn); font-size:13px;
+    }
+
+    .avisador{
+      margin-top:12px;
+      padding:14px;
+      border-radius:14px;
+      border:2px solid;
+      font-weight:bold;
+      text-align:center;
+      font-size:18px;
+    }
+    .avisador .ratio{
+      display:block;
+      margin-top:6px;
+      font-size:24px;
+    }
+    .verde{
+      background:#052e16;
+      border-color:#22c55e;
+      color:#bbf7d0;
+    }
+    .amarillo{
+      background:#422006;
+      border-color:#facc15;
+      color:#fef3c7;
+    }
+    .rojo{
+      background:#450a0a;
+      border-color:#ef4444;
+      color:#fecaca;
+      animation: parpadeo 0.75s infinite alternate;
+    }
+    @keyframes parpadeo{
+      from{box-shadow:0 0 0 rgba(239,68,68,0.2); transform:scale(1);}
+      to{box-shadow:0 0 24px rgba(239,68,68,0.9); transform:scale(1.015);}
+    }
+
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+    th,td{border:1px solid var(--border);padding:8px;text-align:left}
+    th{background:#0f172a;color:var(--accent)}
+    .rocketWrap{
+      min-height:520px;
+      display:grid;
+      grid-template-columns:260px 1fr;
+      gap:16px;
+      padding:12px;
+      background:#07101e;
+      border-radius:14px;
+      border:1px solid var(--border);
+      overflow:hidden;
+      align-items:start;
+    }
+    .rocketDiagram{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:500px;
+      background:radial-gradient(circle at 50% 20%, #102242, #050b15 70%);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:8px;
+    }
+    #rocketSvg{
+      width:100%;
+      height:500px;
+      max-width:240px;
+    }
+    .rocketSide{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .rocketExplanation{
+      background:#0f172a;
+      border:1px solid var(--border);
+      border-left:4px solid var(--accent);
+      border-radius:10px;
+      padding:12px;
+      color:var(--text);
+      font-size:14px;
+    }
+    .rocketExplanation h3{margin-top:0;color:var(--warn)}
+    .rocketExplanation ul{margin:8px 0 8px 18px;padding:0}
+    .rocketExplanation .formulaLine{
+      margin-top:8px;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #facc15;
+      background:#1e293b;
+      color:#fef3c7;
+      font-weight:bold;
+    }
+    .measure{
+      color:var(--muted);
+      font-size:14px;
+      background:#0f172a;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:12px;
+    }
+    @media(max-width:1100px){.rocketWrap{grid-template-columns:1fr}.rocketDiagram{min-height:430px}#rocketSvg{height:430px}}
+    .formula{
+      background:#0f172a; border-left:4px solid var(--accent); padding:10px;
+      border-radius:8px; margin-top:10px; font-family:monospace; color:#e0f2fe;
+    }
+    .note{
+      background:#332b13; border:1px solid #854d0e; color:#fde68a;
+      padding:10px; border-radius:10px; margin-top:12px;
+    }
+    footer{
+      max-width:1150px; margin:0 auto 30px; padding:0 22px;
+      color:var(--muted); font-size:13px;
+    }
+    @media(max-width:850px){main{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Simulazioa: Ilargira karga eramateko behar den erregaia</h1>
+  <p>Datuak aldatzen diren bakoitzean emaitzak automatikoki eguneratzen dira.</p>
+</header>
+
+<main>
+  <section>
+    <h2>1. Misioaren datuak</h2>
+
+    <label>Ilargira bidali nahi den karga erabilgarria (kg)</label>
+    <input id="payload" type="number" value="1000" min="1" step="1">
+
+    <label>Erregai-litroak karga-kg bakoitzeko</label>
+    <input id="litrosKg" type="number" value="100" min="1" step="0.1">
+
+    <div class="note">
+      Ikasgelarako balio gomendatua: <b>100 L/kg</b>. Hurbilketa errealista da, ez konstante unibertsala.
+    </div>
+
+    <h3>2. Kohetearen tamaina, depositua zilindro gisa hartuta</h3>
+
+    <label>Zer parametro finkatu nahi duzu?</label>
+    <select id="modo">
+      <option value="diametro">Diametroa finkatu eta altuera kalkulatu</option>
+      <option value="altura">Altuera finkatu eta diametroa kalkulatu</option>
+      <option value="ambos">Diametroa eta altuera finkatu, eta nahikoa den egiaztatu</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Zilindroaren/kohetearen diametroa (m)</label>
+        <input id="diametro" type="number" value="8.4" min="0.1" step="0.1">
+        <div id="diametroInfo" class="miniInfo"></div>
+      </div>
+      <div>
+        <label>Deposituaren luzera kalkulatua (m)</label>
+        <input id="altura" type="number" value="65" min="0.1" step="0.1">
+        <div id="alturaInfo" class="miniInfo"></div>
+      </div>
+    </div>
+
+    <button onclick="datosEjemplo()">SLS adibidea</button>
+    <button onclick="reiniciar()">Berrabiarazi</button>
+
+    <h3>Erabilitako formulak</h3>
+    <div class="formula">
+      Litro totalak = karga erabilgarria · litroak/kg<br>
+      Bolumena (m³) = litro totalak / 1000<br>
+      Zilindroaren bolumena = π · r² · h<br>
+      Diametroa finkatuz: h = V / (π · r²)<br>
+      Altuera finkatuz: r = √(V / (π · h))<br>
+      Kohetearen altuera osoa = 18 m + deposituko luzera + 4 m = deposituko luzera + 22 m<br>
+      Esbeltez-erlazioa = kohetearen altuera osoa / D<br>
+      Gomendatua: 5 ≤ h/D ≤ 12<br>
+      Onargarria: 12 &lt; h/D ≤ 20<br>
+      Ez gomendagarria: h/D &lt; 5 edo h/D &gt; 20
+    </div>
+  </section>
+
+  <section>
+    <h2>Emaitzak</h2>
+
+    <div class="result">
+      <div class="small">Behar den erregai osoa</div>
+      <div id="resLitros" class="big">---</div>
+    </div>
+
+    <div class="result">
+      <div class="small">Karga-kg bakoitzeko litroak</div>
+      <div id="resLitrosKg" class="big">---</div>
+    </div>
+
+    <div class="result">
+      <div class="small">Bolumen baliokidea</div>
+      <div id="resVolumen" class="big">---</div>
+    </div>
+
+    <div class="result">
+      <div class="small">Zilindroaren eta kohete osoaren emaitza geometrikoa</div>
+      <div id="resGeo" class="big">---</div>
+      <div id="resAviso" class="small"></div>
+    </div>
+
+    <div id="avisador" class="avisador amarillo">
+      ESBELTEZ-ABISUA
+      <span id="ratioValor" class="ratio">h/D = ---</span>
+      <div id="ratioTexto" class="small"></div>
+    </div>
+
+    <div class="rocketWrap">
+      <div class="rocketDiagram">
+        <svg id="rocketSvg" viewBox="0 0 260 500" role="img" aria-label="Kohetearen eskema proportzionala"></svg>
+      </div>
+      <div class="rocketSide">
+        <div class="rocketExplanation">
+          <h3>Nola kalkulatzen da kohetearen altuera osoa?</h3>
+          <p>Simulazio honetan, deposituaren luzera bere diametroaren arabera kalkulatuko da. Hala ere, kohetearen altuera osoa lortzeko, beste bi zatiak ere gehitu behar dira:</p>
+          <ul>
+            <li><b>Karga erabilgarria</b> (goiko zatia): 18 m</li>
+            <li><b>Depositu nagusia</b>: kalkulatutako luzera</li>
+            <li><b>Motor nagusiak</b>: 4 m</li>
+          </ul>
+          <p>Beraz:</p>
+          <div class="formulaLine">Kohetearen altuera osoa = deposituaren luzera + 22 m</div>
+        </div>
+        <div class="measure" id="measureText">
+          Kalkulatutako altuera eta diametroa hemen agertuko dira.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Interpretazio-taula</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Magnitudea</th>
+          <th>Balioa</th>
+          <th>Esanahia</th>
+        </tr>
+      </thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Ikasleentzako azalpena</h2>
+    <p>
+      Simulazio honek karga erabilgarri bat sartzeko aukera ematen du, eta karga hori Ilargirantz bidaltzeko
+      beharko liratekeen erregai-litroak estimatzen ditu.
+    </p>
+    <p>
+      Ondoren, erregai hori guztia depositu zilindriko batean sartuko balitz bezala irudikatzen da.
+      Diametroa finkatzen badugu, behar den altuera kalkulatzen da. Altuera finkatzen badugu,
+      behar den diametroa kalkulatzen da. Biak finkatzen baditugu, bolumena nahikoa den ala ez egiaztatzen da.
+    </p>
+    <p>
+      <b>h/D</b> erlazioak kohetearen esbeltez-maila adierazten du. Kasu honetan, kohetearen altuera osoa kalkulatzeko deposituaren luzerari 22 metro gehitzen zaizkio: 18 m goiko zatia eta 4 m motor nagusiak. Berdea gomendatutako tartea da,
+      horia tarte onargarria, eta gorria parpadeaka ez gomendatutako diseinua.
+    </p>
+  </section>
+</main>
+
+<footer>
+  Hezkuntza-erabilerarako eredu sinplifikatua. Emaitzak hurbilketak dira, arrazoitzeko baliagarriak, baina ez kohete erreal bat diseinatzeko.
+</footer>
+
+<script>
+let azkenAldatua = "diametro";
+
+function fmt(n, dec=2){
+  if(!isFinite(n)) return "---";
+  return n.toLocaleString("es-ES", {maximumFractionDigits:dec, minimumFractionDigits:dec});
+}
+
+function actualizarModo(){
+  const modo = document.getElementById("modo").value;
+  const diametroInfo = document.getElementById("diametroInfo");
+  const alturaInfo = document.getElementById("alturaInfo");
+
+  if(modo === "diametro"){
+    diametroInfo.textContent = "Balio hau zuk aldatzen duzu.";
+    alturaInfo.textContent = "Altuera automatikoki kalkulatzen da.";
+  }else if(modo === "altura"){
+    diametroInfo.textContent = "Diametroa automatikoki kalkulatzen da.";
+    alturaInfo.textContent = "Balio hau zuk aldatzen duzu.";
+  }else{
+    diametroInfo.textContent = "Balio hau zuk aldatzen duzu.";
+    alturaInfo.textContent = "Balio hau zuk aldatzen duzu.";
+  }
+}
+
+
+function eguneratuAvisador(ratio){
+  const avisador = document.getElementById("avisador");
+  const ratioValor = document.getElementById("ratioValor");
+  const ratioTexto = document.getElementById("ratioTexto");
+
+  avisador.classList.remove("verde","amarillo","rojo");
+  ratioValor.textContent = "h/D = " + fmt(ratio,2);
+
+  if(ratio >= 5 && ratio <= 12){
+    avisador.classList.add("verde");
+    avisador.childNodes[0].nodeValue = "TARTE GOMENDATUA";
+    ratioTexto.textContent = "Diseinua oso egokia da: kohetearen esbeltez-erlazioa kohete astun errealen tartean dago.";
+  }else if(ratio > 12 && ratio <= 20){
+    avisador.classList.add("amarillo");
+    avisador.childNodes[0].nodeValue = "TARTE ONARGARRIA";
+    ratioTexto.textContent = "Kohetea nahiko liraina da, baina oraindik tarte tekniko onargarrian dago.";
+  }else{
+    avisador.classList.add("rojo");
+    avisador.childNodes[0].nodeValue = "EZ GOMENDAGARRIA";
+    if(ratio < 5){
+      ratioTexto.textContent = "Kohetea zabalegia da: azalera frontala, aire-erresistentzia eta egitura-masa handitu daitezke.";
+    }else{
+      ratioTexto.textContent = "Kohetea lirainiegia da: flexioa, bibrazioak, pandeoa eta egonkortasun-arazoak ager daitezke.";
+    }
+  }
+}
+
+
+function drawRocket(alturaDeposito, diametroDeposito){
+  const svg = document.getElementById("rocketSvg");
+  if(!svg || !isFinite(alturaDeposito) || !isFinite(diametroDeposito) || alturaDeposito <= 0 || diametroDeposito <= 0){return;}
+
+  const topH = 18;
+  const engineH = 4;
+  const topD = 5;
+  const totalH = topH + alturaDeposito + engineH;
+  const maxD = Math.max(topD, diametroDeposito);
+
+  const scale = Math.min(380 / totalH, 150 / maxD);
+  const cx = 115;
+  const topY = 40;
+  const topPx = topH * scale;
+  const tankPx = alturaDeposito * scale;
+  const enginePx = engineH * scale;
+  const topW = topD * scale;
+  const tankW = diametroDeposito * scale;
+  const totalPx = totalH * scale;
+
+  const yTop = topY;
+  const yTank = yTop + topPx;
+  const yEngine = yTank + tankPx;
+  const yBottom = yEngine + enginePx;
+  const xTop = cx - topW/2;
+  const xTank = cx - tankW/2;
+
+  const labelX = Math.min(245, cx + Math.max(topW, tankW)/2 + 20);
+  const dimX = Math.max(12, cx - Math.max(topW, tankW)/2 - 28);
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="tankGrad" x1="0" x2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="50%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+      <linearGradient id="topGrad" x1="0" x2="1"><stop offset="0%" stop-color="#9ca3af"/><stop offset="50%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+      <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e5e7eb"/></marker>
+    </defs>
+
+    <line x1="${dimX}" y1="${yTop}" x2="${dimX}" y2="${yTank}" stroke="#7dd3fc" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="${dimX-6}" y="${(yTop+yTank)/2}" text-anchor="end" fill="#7dd3fc" font-size="12">18 m</text>
+
+    <line x1="${dimX}" y1="${yTank}" x2="${dimX}" y2="${yEngine}" stroke="#60a5fa" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="${dimX-6}" y="${(yTank+yEngine)/2}" text-anchor="end" fill="#60a5fa" font-size="12">${fmt(alturaDeposito,2)} m</text>
+
+    <line x1="${dimX}" y1="${yEngine}" x2="${dimX}" y2="${yBottom}" stroke="#f59e0b" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="${dimX-6}" y="${(yEngine+yBottom)/2+4}" text-anchor="end" fill="#f59e0b" font-size="12">4 m</text>
+
+    <line x1="${xTank}" y1="${yBottom+18}" x2="${xTank+tankW}" y2="${yBottom+18}" stroke="#e5e7eb" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="${cx}" y="${yBottom+35}" text-anchor="middle" fill="#e5e7eb" font-size="12">Ø ${fmt(diametroDeposito,2)} m</text>
+
+    <path d="M ${cx} ${yTop} Q ${xTop+topW} ${yTop+topPx*0.25} ${xTop+topW} ${yTop+topPx*0.45} L ${xTop+topW} ${yTank} L ${xTop} ${yTank} L ${xTop} ${yTop+topPx*0.45} Q ${xTop} ${yTop+topPx*0.25} ${cx} ${yTop} Z" fill="url(#topGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="${xTank}" y="${yTank}" width="${tankW}" height="${tankPx}" rx="6" fill="url(#tankGrad)" stroke="#bfdbfe" stroke-width="1.5"/>
+    <path d="M ${xTank} ${yEngine} L ${xTank+tankW} ${yEngine} L ${xTank+tankW*0.88} ${yEngine+enginePx*0.45} L ${xTank+tankW*0.12} ${yEngine+enginePx*0.45} Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1"/>
+
+    <path d="M ${cx-tankW*0.33} ${yEngine+enginePx*0.12} L ${cx-tankW*0.22} ${yBottom} L ${cx-tankW*0.44} ${yBottom} Z" fill="#d1d5db" stroke="#94a3b8"/>
+    <path d="M ${cx} ${yEngine+enginePx*0.08} L ${cx+tankW*0.10} ${yBottom} L ${cx-tankW*0.10} ${yBottom} Z" fill="#d1d5db" stroke="#94a3b8"/>
+    <path d="M ${cx+tankW*0.33} ${yEngine+enginePx*0.12} L ${cx+tankW*0.44} ${yBottom} L ${cx+tankW*0.22} ${yBottom} Z" fill="#d1d5db" stroke="#94a3b8"/>
+
+    <line x1="${xTank-8}" y1="${yTank}" x2="${xTank+tankW+8}" y2="${yTank}" stroke="#e5e7eb" stroke-dasharray="5 4"/>
+    <line x1="${xTank-8}" y1="${yEngine}" x2="${xTank+tankW+8}" y2="${yEngine}" stroke="#e5e7eb" stroke-dasharray="5 4"/>
+
+    <text x="${labelX}" y="${yTop+topPx/2}" fill="#7dd3fc" font-size="12">Karga erabilgarria</text>
+    <text x="${labelX}" y="${yTop+topPx/2+15}" fill="#7dd3fc" font-size="12">Ø 5 m · 18 m</text>
+    <text x="${labelX}" y="${yTank+tankPx/2}" fill="#60a5fa" font-size="12">Depositu nagusia</text>
+    <text x="${labelX}" y="${yTank+tankPx/2+15}" fill="#60a5fa" font-size="12">kalkulatua</text>
+    <text x="${labelX}" y="${yEngine+enginePx/2+4}" fill="#f59e0b" font-size="12">Motor nagusiak</text>
+
+    <text x="${cx}" y="${Math.min(492, yBottom+58)}" text-anchor="middle" fill="#fef3c7" font-size="12">Altuera osoa: ${fmt(totalH,2)} m</text>
+  `;
+}
+
+function calcular(){
+  actualizarModo();
+
+  const payload = parseFloat(document.getElementById("payload").value);
+  const litrosKg = parseFloat(document.getElementById("litrosKg").value);
+  const modo = document.getElementById("modo").value;
+  let diametro = parseFloat(document.getElementById("diametro").value);
+  let altura = parseFloat(document.getElementById("altura").value);
+
+  if(!isFinite(payload) || payload <= 0 || !isFinite(litrosKg) || litrosKg <= 0){
+    return;
+  }
+
+  const litrosTotales = payload * litrosKg;
+  const volumenM3 = litrosTotales / 1000;
+  let aviso = "";
+
+  if(modo === "diametro"){
+    if(!isFinite(diametro) || diametro <= 0){ return; }
+    const radio = diametro / 2;
+    altura = volumenM3 / (Math.PI * radio * radio);
+    document.getElementById("altura").value = altura.toFixed(2);
+    aviso = "Diametroa finkatu da. Behar den altuera automatikoki kalkulatu da.";
+  }
+
+  if(modo === "altura"){
+    if(!isFinite(altura) || altura <= 0){ return; }
+    const radio = Math.sqrt(volumenM3 / (Math.PI * altura));
+    diametro = 2 * radio;
+    document.getElementById("diametro").value = diametro.toFixed(2);
+    aviso = "Altuera finkatu da. Behar den diametroa automatikoki kalkulatu da.";
+  }
+
+  if(modo === "ambos"){
+    if(!isFinite(diametro) || diametro <= 0 || !isFinite(altura) || altura <= 0){ return; }
+    const radio = diametro / 2;
+    const capacidad = Math.PI * radio * radio * altura;
+    const diferencia = capacidad - volumenM3;
+    if(diferencia >= 0){
+      aviso = "Diametro eta altuera horiekin, erregaia SARTZEN DA. " + fmt(diferencia,2) + " m³ soberan daude.";
+    }else{
+      aviso = "Diametro eta altuera horiekin, erregaia EZ DA SARTZEN. " + fmt(Math.abs(diferencia),2) + " m³ falta dira.";
+    }
+  }
+
+  const alturaTotal = altura + 22;
+  const ratio = alturaTotal / diametro;
+  eguneratuAvisador(ratio);
+
+  document.getElementById("resLitros").textContent = fmt(litrosTotales,0) + " L";
+  document.getElementById("resLitrosKg").textContent = fmt(litrosKg,1) + " L/kg";
+  document.getElementById("resVolumen").textContent = fmt(volumenM3,2) + " m³";
+  document.getElementById("resGeo").textContent = "Ø " + fmt(diametro,2) + " m · deposituaren luzera " + fmt(altura,2) + " m · h osoa " + fmt(alturaTotal,2) + " m";
+  document.getElementById("resAviso").textContent = aviso;
+
+  drawRocket(altura, diametro);
+
+  document.getElementById("measureText").innerHTML =
+    "<b>Goiko zatia:</b> 18,00 m · Ø 5,00 m<br>" +
+    "<b>Deposituaren diametroa:</b> " + fmt(diametro,2) + " m<br>" +
+    "<b>Deposituaren luzera:</b> " + fmt(altura,2) + " m<br>" +
+    "<b>Motor nagusiak:</b> 4,00 m<br>" +
+    "<b>Kohetearen altuera osoa:</b> " + fmt(alturaTotal,2) + " m<br>" +
+    "<b>Altuera/Diametro erlazioa:</b> " + fmt(ratio,2) + "<br>" +
+    "<b>Karga erabilgarria:</b> " + fmt(payload,0) + " kg<br>" +
+    "<b>Erlazioa:</b> " + fmt(litrosKg,1) + " L/kg";
+
+  document.getElementById("tabla").innerHTML = `
+    <tr><td>Karga erabilgarria</td><td>${fmt(payload,0)} kg</td><td>Ilargirantz bidali nahi dugun modulua edo karga.</td></tr>
+    <tr><td>Litroak/kg</td><td>${fmt(litrosKg,1)} L/kg</td><td>Erregai-beharra estimatzeko erabilitako erlazioa.</td></tr>
+    <tr><td>Erregai osoa</td><td>${fmt(litrosTotales,0)} L</td><td>Behar den erregai-bolumen osoaren estimazioa.</td></tr>
+    <tr><td>Bolumena m³-tan</td><td>${fmt(volumenM3,2)} m³</td><td>Zilindroaren neurriak kalkulatzeko bihurketa.</td></tr>
+    <tr><td>Zilindroaren diametroa</td><td>${fmt(diametro,2)} m</td><td>Depositu edo jaurtigailu sinplifikatuaren zabalera.</td></tr>
+    <tr><td>Deposituaren luzera</td><td>${fmt(altura,2)} m</td><td>Bolumen hori sartzeko behar den deposituaren luzera.</td></tr>
+    <tr><td>Kohetearen altuera osoa</td><td>${fmt(alturaTotal,2)} m</td><td>Deposituaren luzerari 18 m-ko goiko zatia eta 4 m-ko motor nagusiak gehituta kalkulatzen da.</td></tr>
+    <tr><td>h/D esbeltez-erlazioa</td><td>${fmt(ratio,2)}</td><td>Kohetearen altuera osoaren eta diametroaren arteko erlazioa.</td></tr>
+  `;
+}
+
+function datosEjemplo(){
+  document.getElementById("payload").value = 27000;
+  document.getElementById("litrosKg").value = 100;
+  document.getElementById("modo").value = "diametro";
+  document.getElementById("diametro").value = 8.4;
+  calcular();
+}
+
+function reiniciar(){
+  document.getElementById("payload").value = 1000;
+  document.getElementById("litrosKg").value = 100;
+  document.getElementById("modo").value = "diametro";
+  document.getElementById("diametro").value = 8.4;
+  document.getElementById("altura").value = 65;
+  calcular();
+}
+
+document.getElementById("modo").addEventListener("change", calcular);
+document.getElementById("payload").addEventListener("input", calcular);
+document.getElementById("litrosKg").addEventListener("input", calcular);
+
+document.getElementById("diametro").addEventListener("input", function(){
+  azkenAldatua = "diametro";
+  if(document.getElementById("modo").value === "altura"){
+    document.getElementById("modo").value = "diametro";
+  }
+  calcular();
+});
+
+document.getElementById("altura").addEventListener("input", function(){
+  azkenAldatua = "altura";
+  if(document.getElementById("modo").value === "diametro"){
+    document.getElementById("modo").value = "altura";
+  }
+  calcular();
+});
+
+calcular();
+</script>
+</body>
+</html>
